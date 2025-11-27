@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Visualizador - Loot Rare Prediction</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-box-and-violin-plot@3.1.0/build/Chart.BoxPlot.js"></script>
+</head>
+<body>
+  <header>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h1>LootVision</h1>
+        <p class="muted">Seu painel definitivo para prever raridade de itens.</p>
+      </div>
+      <button id="btn-dark-mode" style="padding:8px 12px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer">🌙 Modo Escuro</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="predict" class="active">Prever</button>
+    <button data-tab="dataset">Visualizar Dataset</button>
+  </nav>
+
+  <main>
+    <section id="tab-predict" class="tab-pane active">
+      <h2>Previsão</h2>
+      <div class="predict-form">
+        <label><span class="input-icon">⚔️</span> Nível do jogador: <input class="predict-input" id="player_level" type="number" value="35" min="1" max="100"/><span class="hint">1-100</span></label>
+        <label><span class="input-icon">⚡</span> Dano médio: <input class="predict-input" id="avg_damage" type="number" value="160" min="50" max="500"/><span class="hint">50-500</span></label>
+        <label><span class="input-icon">⏱️</span> Tempo na dungeon (min): <input class="predict-input" id="dungeon_time_min" type="number" value="45" min="5" max="120"/><span class="hint">5-120</span></label>
+        <label><span class="input-icon">✨</span> Sorte (0.0 - 1.0): <input class="predict-input" id="luck" type="number" step="0.01" value="0.25" min="0" max="1"/><span class="hint">0.0-1.0</span></label>
+        <label><span class="input-icon">🗡️</span> Tipo de arma:
+          <select class="predict-input" id="weapon_type">
+            <option value="sword">Espada</option>
+            <option value="axe">Machado</option>
+            <option value="bow">Arco</option>
+            <option value="staff">Cajado</option>
+            <option value="dagger">Adaga</option>
+            <option value="mace">Maça</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="btn-predict">Prever chance de loot raro</button>
+      </div>
+      <div id="result" class="card predict-card"><div class="result-number">&nbsp;</div><div class="result-sub">Resultado aparecerá aqui</div></div>
+      <div class="card" style="margin-top:16px">
+        <h3>Análise de Sensibilidade</h3>
+        <p style="font-size:0.9rem;color:var(--muted)">Selecione um parâmetro e veja como a previsão muda:</p>
+        <div style="display:flex;gap:12px;align-items:center;margin:8px 0">
+          <label>Parâmetro: <select id="sensitivity-param" style="padding:6px;border-radius:6px;border:1px solid #ddd">
+            <option value="avg_damage">Dano Médio</option>
+            <option value="player_level">Nível do Jogador</option>
+            <option value="luck">Sorte</option>
+            <option value="dungeon_time_min">Tempo na Dungeon</option>
+          </select></label>
+          <button id="btn-sensitivity">Gerar Gráfico</button>
+        </div>
+        <canvas id="chart-sensitivity" height="200" style="max-height:250px"></canvas>
+      </div>
+    </section>
+
+    <section id="tab-dataset" class="tab-pane">
+      <h2>Dataset</h2>
+      <p>Carregue o dataset local e visualize tabela e gráficos.</p>
+      <div class="actions">
+        <button id="btn-load">Carregar dataset (CSV)</button>
+      </div>
+        <div class="controls card">
+        <label>Filtrar armas (múltiplo):
+          <select id="weapon-filter" multiple size="6" style="width:100%;max-width:420px"></select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="color-by-weapon"/> Colorir scatter por tipo de arma</label>
+        <div style="margin-top:8px">
+          <button id="apply-filters">Aplicar filtros</button>
+          <button id="select-all-weapons">Selecionar todos</button>
+        </div>
+      </div>
+      <div id="dataset-widgets">
+        <div class="card" style="background:linear-gradient(135deg, #f0f5ff 0%, #ffffff 100%)">
+          <h3>📊 Estatísticas por Tipo de Arma</h3>
+          <div id="stats-container" style="overflow-x:auto"></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <h3>Distribuição de Drop Chance (%)</h3>
+            <canvas id="chart-distribution" height="160"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Contagem por Tipo de Arma</h3>
+            <canvas id="chart-weapon" height="160"></canvas>
+          </div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <h3>Scatter: Dano Médio x Drop Chance</h3>
+            <canvas id="chart-scatter" height="200"></canvas>
+          </div>
+        </div>
+        <div class="table-card card">
+          <h3>Preview do CSV (100 linhas)</h3>
+          <input id="table-search" type="text" placeholder="Buscar por texto ou número..." style="width:100%;max-width:400px;padding:8px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px"/>
+          <div id="table-container"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+  </footer>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
