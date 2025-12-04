@@ -1,7 +1,0 @@
-127.0.0.1 - - [26/Nov/2025 20:00:16] "HEAD /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [26/Nov/2025 20:00:26] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [26/Nov/2025 20:00:26] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [26/Nov/2025 20:00:26] "GET /scripts.js HTTP/1.1" 200 -
-127.0.0.1 - - [26/Nov/2025 20:00:26] code 404, message File not found
-127.0.0.1 - - [26/Nov/2025 20:00:26] "GET /favicon.ico HTTP/1.1" 404 -
-127.0.0.1 - - [26/Nov/2025 20:01:19] "GET /dataset_synthetic.csv HTTP/1.1" 200 -
